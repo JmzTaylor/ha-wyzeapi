@@ -50,9 +50,13 @@ async def async_setup_entry(
         WyzeCameraMotion(camera_service, camera)
         for camera in await camera_service.get_cameras()
     ]
+    # Only the on/off kinds (local patch: leak sensors added; a
+    # temperature/humidity sensor isn't one, and used to fail every setup).
     sensors = [
         WyzeSensor(sensor_service, sensor)
         for sensor in await sensor_service.get_sensors()
+        if sensor.type
+        in (DeviceTypes.MOTION_SENSOR, DeviceTypes.CONTACT_SENSOR, DeviceTypes.LEAK_SENSOR)
     ]
 
     async_add_entities(cameras, True)
@@ -135,6 +139,8 @@ class WyzeSensor(BinarySensorEntity):
             return BinarySensorDeviceClass.MOTION
         elif self._sensor.type is DeviceTypes.CONTACT_SENSOR:
             return BinarySensorDeviceClass.DOOR
+        elif self._sensor.type is DeviceTypes.LEAK_SENSOR:
+            return BinarySensorDeviceClass.MOISTURE
         else:
             raise RuntimeError(
                 f"The device type {self._sensor.type} is not supported by this class"
