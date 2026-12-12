@@ -38,6 +38,7 @@ PLATFORMS = [
     "lock",
     "climate",
     "alarm_control_panel",
+    "binary_sensor",
     "sensor",
     "siren",
     "cover",
